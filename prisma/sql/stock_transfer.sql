@@ -52,3 +52,16 @@ DO $$ BEGIN
   ALTER TABLE gamagronomist."StockTransferItem" ADD CONSTRAINT "StockTransferItem_productId_fkey"
     FOREIGN KEY ("productId") REFERENCES gamagronomist."Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+-- PENTING:
+-- SQL Editor Supabase berjalan sebagai `supabase_admin`, sehingga tabel di atas
+-- dimiliki supabase_admin. Aplikasi terhubung sebagai `postgres` (bukan superuser)
+-- dan akan mendapat "permission denied for table StockTransfer" saat INSERT/UPDATE
+-- bila owner tidak dialihkan. Blok ini mengalihkan kepemilikan ke role aplikasi.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'postgres') THEN
+        ALTER TABLE gamagronomist."StockTransfer" OWNER TO postgres;
+        ALTER TABLE gamagronomist."StockTransferItem" OWNER TO postgres;
+    END IF;
+END $$;
