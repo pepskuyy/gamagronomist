@@ -7,7 +7,7 @@ import SearchableSelect from '@/components/SearchableSelect'
 import {
   submitStockTransfer, approveStockTransfer, rejectStockTransfer, cancelStockTransfer, receiveStockTransfer,
 } from '@/app/actions/stock-transfer'
-import { ledgerUnit } from '@/lib/stock-units'
+import { ledgerUnit, productLabel } from '@/lib/stock-units'
 
 type UnitProduct = { name: string; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 export type TransferRow = {
@@ -202,7 +202,7 @@ export default function StockTransferPanel({ role, meId, transfers, targets, bal
                     <div style={{ flex: 1 }}>
                       <SearchableSelect
                         options={balances.filter(b => b.quantity > 0 && (!used.has(b.productId) || b.productId === r.productId))
-                          .map(b => ({ value: b.productId, label: `${b.product.code ? `${b.product.code} · ` : ''}${b.product.name} — saldo ${fmt(b.quantity)} ${ledgerUnit(b.product)}` }))}
+                          .map(b => ({ value: b.productId, label: `${productLabel(b.product)} — saldo ${fmt(b.quantity)} ${ledgerUnit(b.product)}` }))}
                         value={r.productId}
                         onChange={v => setRows(prev => prev.map((x, i) => i === idx ? { ...x, productId: v } : x))}
                         placeholder="-- Pilih produk --"

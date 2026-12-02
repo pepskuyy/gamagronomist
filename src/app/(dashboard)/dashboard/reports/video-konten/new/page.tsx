@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import ImageUploader from '@/components/ImageUploader'
 import { submitVideoKonten } from '@/app/actions/report'
 
-type Product = { id: string; name: string }
+type Product = { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 
 export default function NewVideoKontenPage() {
   const router = useRouter()
@@ -90,7 +91,7 @@ export default function NewVideoKontenPage() {
                   <div key={sp.id} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <div style={{ flex: 1 }}>
                       <SearchableSelect
-                        options={products.map(p => ({ value: p.id, label: p.name }))}
+                        options={products.map(p => ({ value: p.id, label: productLabel(p) }))}
                         value={sp.productId}
                         onChange={val => {
                           const nl = [...selectedProducts]

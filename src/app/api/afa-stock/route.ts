@@ -47,7 +47,7 @@ export async function GET() {
     const productIds = positiveProducts.map(l => l.productId)
     const products = await prisma.product.findMany({
       where: { id: { in: productIds } },
-      select: { id: true, name: true, unit: true, unitGramasi: true, gramasiPerUnit: true },
+      select: { id: true, name: true, code: true, unit: true, unitGramasi: true, gramasiPerUnit: true },
       orderBy: { name: 'asc' },
     })
 
@@ -64,6 +64,7 @@ export async function GET() {
       return {
         id: p.id,
         name: p.name,
+        code: p.code,
         unit: p.unit,
         unitGramasi: (p as any).unitGramasi || null,
         gramasiPerUnit: gramasiPerUnit || null,

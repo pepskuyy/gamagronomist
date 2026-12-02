@@ -7,9 +7,10 @@ import RegionSelect from '@/components/RegionSelect'
 import GpsCapture from '@/components/GpsCapture'
 import { submitAfaSelfPlan } from '@/app/actions/afa-plan'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { CheckCircle2, X } from 'lucide-react'
 
-type Product = { id: string; name: string; unit: string }
+type Product = { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 type SelectedProduct = { productId: string; qtyRequested: number; name: string; unit: string }
 
 export default function AfaSelfPlanPage() {
@@ -124,7 +125,7 @@ export default function AfaSelfPlanPage() {
             <div style={{ flex: 2 }}>
               <label className="form-label">Pilih Produk</label>
               <SearchableSelect 
-                options={products.map(p => ({ value: p.id, label: `${p.name} (${p.unit})` }))}
+                options={products.map(p => ({ value: p.id, label: productLabel(p) }))}
                 value={currentProduct}
                 onChange={setCurrentProduct}
                 placeholder="-- Ketik nama produk --"

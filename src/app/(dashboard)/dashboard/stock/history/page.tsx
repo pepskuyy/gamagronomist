@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { ArrowUp, ArrowDown, Sprout, FileText, Download, AlertTriangle, ArrowLeft } from 'lucide-react'
+import { productLabel } from '@/lib/stock-units'
 
 type LedgerItem = {
   id: string
@@ -13,7 +14,7 @@ type LedgerItem = {
   createdAt: string
   stockBefore: number | null
   stockAfter: number | null
-  product: { id: string; name: string; unit: string; unitGramasi?: string | null }
+  product: { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
   user?: { name: string; role: string }
 }
 
@@ -67,7 +68,7 @@ const oneMonth = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().s
 export default function LedgerHistoryPage() {
   const [ledgers,  setLedgers]  = useState<LedgerItem[]>([])
   const [loading,  setLoading]  = useState(true)
-  const [products, setProducts] = useState<{ id: string; name: string }[]>([])
+  const [products, setProducts] = useState<LedgerItem['product'][]>([])
   const [subordinates, setSubordinates] = useState<{ id: string; name: string; role: string }[]>([])
 
   // Filters
@@ -112,11 +113,11 @@ export default function LedgerHistoryPage() {
   // Build unique product list from ledgers for filter dropdown
   useEffect(() => {
     const seen = new Set<string>()
-    const list: { id: string; name: string }[] = []
+    const list: LedgerItem['product'][] = []
     ledgers.forEach(l => {
       if (!seen.has(l.product.id)) {
         seen.add(l.product.id)
-        list.push({ id: l.product.id, name: l.product.name })
+        list.push(l.product)
       }
     })
     // Keep existing if ledgers empty
@@ -142,6 +143,7 @@ export default function LedgerHistoryPage() {
         'Tanggal'          : new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.createdAt)),
         ...(showAccount ? { 'Akun': item.user ? `${item.user.name} (${item.user.role})` : '-' } : {}),
         'Jenis Transaksi'  : TRANSACTION_TYPES.find(t => t.value === item.transactionType)?.label || item.transactionType,
+        'Kode SKU'         : item.product.code || '-',
         'Produk'           : item.product.name,
         'Stok Awal'        : item.stockBefore ?? '-',
         'Kuantitas'        : item.quantity,
@@ -235,7 +237,7 @@ export default function LedgerHistoryPage() {
             <label style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-secondary)', display: 'block', marginBottom: '0.25rem' }}>Produk</label>
             <select className="form-control" value={filterProduct} onChange={e => setFilterProduct(e.target.value)}>
               <option value="">Semua Produk</option>
-              {products.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {products.map(p => <option key={p.id} value={p.id}>{productLabel(p)}</option>)}
             </select>
           </div>
           {/* Actions */}
@@ -271,7 +273,7 @@ export default function LedgerHistoryPage() {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'var(--surface-2)' }}>
-                {['Tanggal', 'Jenis Transaksi', 'Produk', 'Stok Awal', 'Kuantitas', 'Stok Akhir', 'Catatan'].map(h => (
+                {['Tanggal', 'Jenis Transaksi', 'Kode SKU', 'Produk', 'Stok Awal', 'Kuantitas', 'Stok Akhir', 'Catatan'].map(h => (
                   <th key={h} style={{ padding: '0.75rem 1rem', fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-muted)', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>
                     {h}
                   </th>
@@ -281,14 +283,14 @@ export default function LedgerHistoryPage() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan={8} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div style={{ width: 32, height: 32, border: '3px solid var(--border)', borderTop: '3px solid var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite', margin: '0 auto 0.75rem' }} />
                     Memuat data...
                   </td>
                 </tr>
               ) : ledgers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                  <td colSpan={8} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
                     Tidak ada transaksi ditemukan sesuai filter.
                   </td>
                 </tr>
@@ -312,6 +314,9 @@ export default function LedgerHistoryPage() {
                       </td>
                       <td style={tdStyle}>
                         <TypeBadge type={item.transactionType} />
+                      </td>
+                      <td style={{ ...tdStyle, whiteSpace: 'nowrap', fontSize: '0.8rem', fontFamily: 'var(--font-mono-stack)', color: 'var(--text-secondary)' }}>
+                        {item.product.code || '-'}
                       </td>
                       <td style={{ ...tdStyle, fontWeight: 500, color: 'var(--text-main)' }}>
                         {item.product.name}

@@ -50,6 +50,12 @@ export function formatKemasanQty(p: UnitProduct | null | undefined, qtyKemasan: 
   return hasGramasi(p) ? `${base} (${nf().format(kemasanToLedger(p, qtyKemasan))} ${p!.unitGramasi})` : base
 }
 
+/** Label dropdown produk: "SIN-HB-145 · Golder 865 SL 5 L · 5000ml / Btl" (SKU & isi hanya bila ada). */
+export function productLabel(p: UnitProduct & { name: string; code?: string | null }): string {
+  const isi = hasGramasi(p) ? `${nf().format(p.gramasiPerUnit as number)}${p.unitGramasi} / ${p.unit}` : p.unit
+  return `${p.code ? `${p.code} · ` : ''}${p.name} · ${isi}`
+}
+
 // ── Satuan stok produk ──────────────────────────────────────────────────
 // "Gramasi kosong" bisa berarti dua hal: produk memang dihitung per kemasan utuh, atau
 // isi per kemasan BELUM diinput admin. Yang kedua membuat PCS terbaca sebagai ml/gr,

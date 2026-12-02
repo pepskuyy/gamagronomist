@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { submitAfaStockRequest } from '@/app/actions/afa-stock'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { X, AlertTriangle, Warehouse, FlaskConical, RefreshCw, Check, Clock, Ban, Lightbulb, CheckCircle2, Search, ArrowLeft } from 'lucide-react'
 
 type SpvProduct = {
   id:             string
   name:           string
+  code?:          string | null
   unit:           string
   unitGramasi?:   string | null
   gramasiPerUnit?:number | null
@@ -18,6 +20,7 @@ type SpvProduct = {
 type SampleProduct = {
   productId:      string
   productName:    string
+  code?:          string | null
   unit:           string
   unitGramasi:    string | null
   gramasiPerUnit: number | null
@@ -408,18 +411,12 @@ export default function StockInPage() {
                     // SAMPLE mode: langsung dari sampleProducts (SMPL- IDs)
                     ? sampleProducts.map(p => ({
                         value: p.productId,
-                        label: p.gramasiPerUnit && p.unitGramasi
-                          ? `${p.productName} — ${p.gramasiPerUnit}${p.unitGramasi}/${p.unit} • Stok: ${p.balance} ${p.unit}`
-                          : `${p.productName} (${p.unit}) • Stok: ${p.balance} ${p.unit}`,
+                        label: `${productLabel({ ...p, name: p.productName })} • Stok: ${p.balance} ${p.unit}`,
                       }))
-                    : products.map(p => {
-                        return {
-                          value: p.id,
-                          label: p.unitGramasi
-                            ? `${p.name} — ${p.gramasiPerUnit}${p.unitGramasi}/${p.unit} • Stok SPV: ${p.spvStock != null ? p.spvStock + ' ' + p.unit : 'N/A'}`
-                            : `${p.name} (${p.unit}) • Stok SPV: ${p.spvStock != null ? p.spvStock + ' ' + p.unit : 'N/A'}`,
-                        }
-                      })
+                    : products.map(p => ({
+                        value: p.id,
+                        label: `${productLabel(p)} • Stok SPV: ${p.spvStock != null ? p.spvStock + ' ' + p.unit : 'N/A'}`,
+                      }))
                   )}
                   value={currentProduct}
                   onChange={setCurrentProduct}
