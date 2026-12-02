@@ -81,7 +81,9 @@ export async function GET(req: Request) {
       }
     }
 
-    return NextResponse.json(Array.from(balanceMap.values()))
+    // Produk yang transaksi terakhirnya SAMPLE_VOID sedang dinonaktifkan SPV → sembunyikan
+    const lastType = new Map(ledgers.map(l => [l.productId, l.transactionType]))
+    return NextResponse.json(Array.from(balanceMap.values()).filter(b => lastType.get(b.productId) !== 'SAMPLE_VOID'))
   } catch (e) {
     console.error(e)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })

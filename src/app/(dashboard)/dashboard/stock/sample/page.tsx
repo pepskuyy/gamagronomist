@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react'
 import Link from 'next/link'
-import { addSampleStock, adjustSampleStock, editSampleProduct, removeSampleProduct } from '@/app/actions/sample-stock'
-import { Package, Plus, ClipboardList, Pencil, Trash2, Check, ArrowLeft, Inbox } from 'lucide-react'
+import { addSampleStock, adjustSampleStock, editSampleProduct, deactivateSampleProduct } from '@/app/actions/sample-stock'
+import { Package, Plus, ClipboardList, Pencil, Ban, Check, ArrowLeft, Inbox } from 'lucide-react'
 
 type Balance  = {
   productId: string; productName: string; sku?: string | null; unit: string; balance: number
@@ -260,12 +260,12 @@ export default function SampleStockPage() {
   }
 
   async function handleRemove(b: Balance) {
-    const label = b.balance > 0
-      ? `Produk "${b.productName}" memiliki saldo ${b.balance} ${b.unit}. Saldo akan dinol-kan dan produk dihapus dari daftar. Lanjutkan?`
-      : `Hapus produk "${b.productName}" dari daftar Gudang Sampel?`
+    const label = `Nonaktifkan "${b.productName}" (saldo ${b.balance} ${b.unit})?\n\n` +
+      'Saldo dinolkan sehingga produk tidak muncul lagi di daftar dan tidak bisa diminta AFA. ' +
+      'Histori transaksi tetap tersimpan. Produk aktif kembali bila Anda menambah stoknya.'
     if (!confirm(label)) return
     startTransition(async () => {
-      const res = await removeSampleProduct(b.productId, b.balance)
+      const res = await deactivateSampleProduct(b.productId)
       if (res?.error) alert(res.error)
       else fetchAll()
     })
@@ -462,14 +462,14 @@ export default function SampleStockPage() {
                         <button
                           onClick={() => handleRemove(b)}
                           disabled={isPending}
-                          title="Hapus produk dari Gudang Sampel"
+                          title="Nonaktifkan: saldo dinolkan, histori tetap tersimpan"
                           style={{
                             background: 'var(--surface)', color: 'var(--danger)', border: '1px solid var(--border)',
                             borderRadius: 'var(--radius-sm)', padding: '0.25rem 0.75rem', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 500,
                             display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
                           }}
                         >
-                          <Trash2 size={14} strokeWidth={1.75} />Hapus
+                          <Ban size={14} strokeWidth={1.75} />Nonaktifkan
                         </button>
                       </div>
                     </td>}
@@ -722,6 +722,8 @@ export default function SampleStockPage() {
                     labelText = 'Opname (+)'; labelBg = 'var(--info-bg)'; labelColor = 'var(--info)'
                   } else if (row.transactionType === 'OPNAME_MINUS') {
                     labelText = 'Opname (-)'; labelBg = 'var(--warning-bg)'; labelColor = 'var(--warning)'
+                  } else if (row.transactionType === 'SAMPLE_VOID') {
+                    labelText = 'Dinonaktifkan'; labelBg = 'var(--surface-2)'; labelColor = 'var(--text-secondary)'
                   } else {
                     labelText = row.transactionType; labelBg = 'var(--surface-2)'; labelColor = 'var(--text-secondary)'
                   }
