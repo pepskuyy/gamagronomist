@@ -52,3 +52,6 @@ next-env.d.ts
 # Tesseract.js language data (downloaded at runtime)
 *.traineddata
 
+
+# env production (secret, untuk copas ke Coolify)
+.env.production
