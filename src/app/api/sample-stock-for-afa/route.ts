@@ -45,12 +45,13 @@ export async function GET() {
     // 3. Aggregate sample ledger balances per product from all relevant SPVs
     const ledgers = await prisma.sampleLedger.findMany({
       where: { userId: { in: spvIds } },
-      include: { product: { select: { id: true, name: true, unit: true, unitGramasi: true, gramasiPerUnit: true } } },
+      include: { product: { select: { id: true, name: true, code: true, unit: true, unitGramasi: true, gramasiPerUnit: true } } },
     })
 
     const balanceMap = new Map<string, {
       productId: string
       productName: string
+      code: string | null
       unit: string
       unitGramasi: string | null
       gramasiPerUnit: number | null
@@ -65,6 +66,7 @@ export async function GET() {
         balanceMap.set(l.productId, {
           productId: l.productId,
           productName: l.product.name,
+          code: l.product.code,
           unit: l.product.unit,
           unitGramasi: l.product.unitGramasi ?? null,
           gramasiPerUnit: l.product.gramasiPerUnit ?? null,

@@ -3,13 +3,14 @@
 import { useState, useTransition } from 'react'
 import { adjustStockBatch, transferStockBetweenUsers } from '@/app/actions/stock-admin'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { Wrench, Repeat, X, Plus } from 'lucide-react'
 
 type StockAdjustmentModalProps = {
   isOpen: boolean
   onClose: () => void
   user: { id: string, name: string, role: string, initialProductId?: string }
-  products: { id: string, name: string, unit: string, unitGramasi?: string | null }[]
+  products: { id: string, name: string, code?: string | null, unit: string, unitGramasi?: string | null, gramasiPerUnit?: number | null }[]
   /** Saldo user saat ini per produk (satuan ledger) */
   balances?: { productId: string, quantity: number }[]
   /** Akun tujuan untuk mode "Pindah ke akun lain" */
@@ -180,7 +181,7 @@ export default function StockAdjustmentModal({ isOpen, onClose, user, products, 
                         .filter(p => mode !== 'transfer' || (balanceMap.get(p.id) ?? 0) > 0)
                         .map(p => {
                           const bal = balanceMap.get(p.id)
-                          return { value: p.id, label: `${p.name} (${p.unitGramasi || p.unit})${bal !== undefined ? ` — saldo ${fmtQty(bal)}` : ''}` }
+                          return { value: p.id, label: `${productLabel(p)}${bal !== undefined ? ` — saldo ${fmtQty(bal)}` : ''}` }
                         })}
                       value={row.productId}
                       onChange={val => updateRow(row.id, 'productId', val)}

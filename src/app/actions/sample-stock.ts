@@ -197,51 +197,42 @@ export async function editSampleProduct(
 }
 
 /**
- * Hapus produk dari gudang sampel:
- * - Jika balance > 0, buat entri SAMPLE_VOID untuk zeroing stok
- * - Jika produk SMPL- (dibuat custom), hapus dari tabel Product juga
- * - Jika produk Accurate (punya accurateId), hanya nol-kan balance
+ * Nonaktifkan produk di gudang sampel SPV: saldo dinolkan lewat satu entri SAMPLE_VOID,
+ * histori tidak dihapus. Daftar saldo SPV & stok sampel untuk AFA hanya menampilkan saldo ≠ 0 / > 0,
+ * jadi produk otomatis hilang dari keduanya dan muncul lagi bila SPV menambah stok.
  */
-export async function removeSampleProduct(productId: string, currentBalance: number) {
+export async function deactivateSampleProduct(productId: string) {
   const cookieStore = await cookies()
   const session = await decrypt(cookieStore.get('session')?.value as string)
 
   if (!session?.userId || !['SPV', 'ADMIN'].includes(session.role)) {
-    return { error: 'Hanya SPV yang dapat menghapus produk sampel.' }
+    return { error: 'Hanya SPV yang dapat menonaktifkan produk sampel.' }
   }
 
   try {
-    const product = await prisma.product.findUnique({
-      where: { id: productId },
-      select: { id: true, code: true, accurateId: true, name: true },
+    await prisma.$transaction(async (tx) => {
+      // Saldo dihitung ulang di server, bukan dari angka yang dikirim browser
+      const { _sum } = await tx.sampleLedger.aggregate({
+        where: { userId: session.userId, productId },
+        _sum: { quantity: true },
+      })
+      const balance = _sum.quantity ?? 0
+      // Tetap ditulis walau saldo 0: entri ini juga penanda "nonaktif" di daftar saldo SPV
+      await tx.sampleLedger.create({
+        data: {
+          userId: session.userId,
+          productId,
+          quantity: balance === 0 ? 0 : -balance,
+          transactionType: 'SAMPLE_VOID',
+          notes: 'Produk dinonaktifkan dari Gudang Sampel (saldo dinolkan)',
+        },
+      })
     })
-    if (!product) return { error: 'Produk tidak ditemukan.' }
-
-    // Hapus semua histori stok untuk produk ini dari gudang SPV ini agar benar-benar lenyap dari daftar
-    await prisma.sampleLedger.deleteMany({
-      where: {
-        userId: session.userId,
-        productId: productId
-      }
-    })
-
-    // Jika produk custom (SMPL-) dan tidak punya accurateId, hapus dari Product
-    const isCustom = product.code?.startsWith('SMPL-') && !product.accurateId
-    if (isCustom) {
-      // Cek apakah produk custom ini masih dipakai di tabel lain sebelum hapus dari master product
-      // Cek apakah produk dipakai di tabel lain sebelum hapus
-      const usedInRequest = await prisma.requestDetail.findFirst({ where: { productId } })
-      const usedInLedger  = await prisma.ledger.findFirst({ where: { productId } })
-      if (!usedInRequest && !usedInLedger) {
-        await prisma.product.delete({ where: { id: productId } })
-        invalidateCacheTag(CACHE_TAGS.products)
-      }
-    }
 
     revalidatePath('/dashboard/stock/sample')
     return { success: true }
   } catch (err: any) {
-    console.error('removeSampleProduct error:', err)
-    return { error: 'Gagal menghapus produk: ' + err.message }
+    console.error('deactivateSampleProduct error:', err)
+    return { error: 'Gagal menonaktifkan produk: ' + err.message }
   }
 }

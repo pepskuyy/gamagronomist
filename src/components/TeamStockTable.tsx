@@ -7,7 +7,7 @@ import { AlertTriangle, ChevronDown, Wrench } from 'lucide-react'
 type TeamStockTableProps = {
   users: { id: string, name: string, role: string, areaName: string, afaName: string | null }[]
   stocks: { [userId: string]: { product: { id: string, name: string, code?: string | null, unit: string, unitGramasi?: string | null, gramasiPerUnit?: number | null }, quantity: number }[] }
-  allProducts: { id: string, name: string, unit: string, unitGramasi?: string | null }[]
+  allProducts: { id: string, name: string, code?: string | null, unit: string, unitGramasi?: string | null, gramasiPerUnit?: number | null }[]
   role: string // ADMIN, SPV, AFA
   /** Semua akun pemegang stok (bukan hanya halaman ini) — tujuan "Pindah ke akun lain" */
   transferTargets?: { id: string, name: string, role: string }[]

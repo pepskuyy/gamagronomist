@@ -55,7 +55,7 @@ export async function GET(request: Request) {
     const ledgers = await prisma.ledger.findMany({
       where,
       include: {
-        product: { select: { id: true, name: true, unit: true, unitGramasi: true } },
+        product: { select: { id: true, name: true, code: true, unit: true, unitGramasi: true, gramasiPerUnit: true } },
         user: { select: { name: true, role: true } },
       },
       orderBy: { createdAt: 'desc' },

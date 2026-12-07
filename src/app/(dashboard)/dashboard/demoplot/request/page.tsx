@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { submitRequestDemoPlot } from '@/app/actions/request'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { Inbox, X } from 'lucide-react'
 
 type AfaProduct = { 
-  id: string; name: string; unit: string; balance: number;
+  id: string; name: string; code?: string | null; unit: string; balance: number;
   unitGramasi?: string | null; gramasiPerUnit?: number | null; balanceKemasan?: number | null
 }
 type SelectedProduct = { 
@@ -87,8 +88,8 @@ export default function FOStockRequestPage() {
     .map(p => ({
       value: p.id,
       label: p.balanceKemasan != null
-        ? `${p.name} — stok: ${p.balanceKemasan} ${p.unit} (${p.balance} ${p.unitGramasi})`
-        : `${p.name} — stok: ${p.balance} ${p.unit}`,
+        ? `${productLabel(p)} — stok: ${p.balanceKemasan} ${p.unit} (${p.balance} ${p.unitGramasi})`
+        : `${productLabel(p)} — stok: ${p.balance} ${p.unit}`,
     }))
 
   const selectedAfaProduct = afaProducts.find(p => p.id === currentProduct)

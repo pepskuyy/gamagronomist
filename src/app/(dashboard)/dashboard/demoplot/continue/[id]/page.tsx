@@ -7,9 +7,10 @@ import { submitContinueDemoPlot } from '@/app/actions/standalone-demoplot'
 import ImageUploader from '@/components/ImageUploader'
 import GpsCapture from '@/components/GpsCapture'
 import { useStockBalance } from '@/hooks/useStockBalance'
+import { productLabel } from '@/lib/stock-units'
 import { Info, Building2, Sprout, AlertTriangle, Trash2 } from 'lucide-react'
 
-type Product = { id: string; name: string; unit: string; unitGramasi?: string | null }
+type Product = { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 type RequestData = {
   id: string
   farmer: { name: string } | null
@@ -156,7 +157,7 @@ export default function ContinueDemoPlotPage() {
                         {availableProducts
                           .map(p => (
                             <option key={p.id} value={p.id}>
-                              {p.name}{!isFarmer ? ` — ${stockBalance[p.id] || 0} ${p.unitGramasi || p.unit}` : ''}
+                              {productLabel(p)}{!isFarmer ? ` — ${stockBalance[p.id] || 0} ${p.unitGramasi || p.unit}` : ''}
                             </option>
                           ))
                         }

@@ -5,11 +5,13 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { submitAfaStockRequest } from '@/app/actions/afa-stock'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { X, Warehouse, FlaskConical, Clock, Plus, ClipboardList, FileText, Download, ArrowLeft } from 'lucide-react'
 
 type SampleProduct = {
   productId:      string
   productName:    string
+  code?:          string | null
   unit:           string
   unitGramasi:    string | null
   gramasiPerUnit: number | null
@@ -18,6 +20,7 @@ type SampleProduct = {
 type MainProduct = {
   id:             string
   name:           string
+  code?:          string | null
   unit:           string
   unitGramasi?:   string | null
   gramasiPerUnit?:number | null
@@ -321,15 +324,11 @@ export default function BdStockRequestPage() {
   const currentProductOptions = requestMode === 'SAMPLE'
     ? sampleProducts.map(p => ({
         value: p.productId,
-        label: p.gramasiPerUnit && p.unitGramasi
-          ? `${p.productName} — ${p.gramasiPerUnit}${p.unitGramasi}/${p.unit} • Stok sampel: ${p.balance} ${p.unit}`
-          : `${p.productName} (${p.unit}) • Stok sampel: ${p.balance} ${p.unit}`,
+        label: `${productLabel({ ...p, name: p.productName })} • Stok sampel: ${p.balance} ${p.unit}`,
       }))
     : mainProducts.map(p => ({
         value: p.id,
-        label: p.gramasiPerUnit && p.unitGramasi
-          ? `${p.name} — ${p.gramasiPerUnit}${p.unitGramasi}/${p.unit}${p.spvStock != null ? ` • Stok SPV: ${p.spvStock} ${p.unit}` : ''}`
-          : `${p.name} (${p.unit})${p.spvStock != null ? ` • Stok SPV: ${p.spvStock} ${p.unit}` : ''}`,
+        label: `${productLabel(p)}${p.spvStock != null ? ` • Stok SPV: ${p.spvStock} ${p.unit}` : ''}`,
       }))
 
   const currentUnit = requestMode === 'SAMPLE' ? (sampleDetail?.unit || 'kemasan') : (mainDetail?.unit || 'kemasan')

@@ -6,6 +6,7 @@ import { submitStockOpname } from '@/app/actions/opname'
 import Link from 'next/link'
 import { ArrowLeft, CheckCircle2, Plus } from 'lucide-react'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 
 type ProductStock = {
   id: string
@@ -232,7 +233,7 @@ export default function OpnameFormClient() {
                     placeholder="Cari nama atau kode SKU…"
                     options={availableProducts.map(p => ({
                       value: p.id,
-                      label: `${p.code ? `${p.code} · ` : ''}${p.name} (${p.unitGramasi || p.unit})`,
+                      label: productLabel(p),
                     }))}
                   />
                 </div>

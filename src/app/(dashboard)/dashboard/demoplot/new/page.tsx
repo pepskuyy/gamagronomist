@@ -7,12 +7,13 @@ import { submitStandaloneDemoPlot } from '@/app/actions/standalone-demoplot'
 import ImageUploader from '@/components/ImageUploader'
 import RegionSelect from '@/components/RegionSelect'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import { useOfflineDraft } from '@/hooks/useOfflineDraft'
 import { useStockBalance } from '@/hooks/useStockBalance'
 import type { PhotoBlob } from '@/lib/offline-db'
 import { Save, WifiOff, ClipboardList, Pencil, Building2, Sprout, AlertTriangle, Trash2 } from 'lucide-react'
 
-type Product = { id: string; name: string; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
+type Product = { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 type CbFarmer = { id: string; farmerName: string; phone?: string; district?: string; location?: string; address?: string; commodity?: string; constraints?: string }
 
 export default function FoDemoPlotDirectPage() {
@@ -347,7 +348,7 @@ export default function FoDemoPlotDirectPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1fr) 120px auto', gap: '0.75rem', alignItems: 'center' }}>
                     <div>
                       <SearchableSelect
-                        options={availableProducts.map(p => ({ value: p.id, label: p.name }))}
+                        options={availableProducts.map(p => ({ value: p.id, label: productLabel(p) }))}
                         value={usage.productId}
                         onChange={val => {
                           const newList = [...usageList]

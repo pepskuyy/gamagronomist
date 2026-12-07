@@ -6,6 +6,7 @@ import Link from 'next/link'
 import GpsCapture from '@/components/GpsCapture'
 import RegionSelect from '@/components/RegionSelect'
 import SearchableSelect from '@/components/SearchableSelect'
+import { productLabel } from '@/lib/stock-units'
 import ImageUploader from '@/components/ImageUploader'
 import { submitSpotDemplot } from '@/app/actions/spot-demplot'
 import { useOfflineDraft } from '@/hooks/useOfflineDraft'
@@ -13,7 +14,7 @@ import { useStockBalance } from '@/hooks/useStockBalance'
 import type { PhotoBlob } from '@/lib/offline-db'
 import { Save, WifiOff, Building2, Sprout } from 'lucide-react'
 
-type Product = { id: string; name: string; unit: string }
+type Product = { id: string; name: string; code?: string | null; unit: string; unitGramasi?: string | null; gramasiPerUnit?: number | null }
 const WEED_OPTIONS = ['Daun Lebar', 'Daun Sempit', 'Teki-tekian', 'Pakis-pakisan', 'Berkayu']
 
 export default function NewSpotDemplotPage() {
@@ -268,7 +269,7 @@ export default function NewSpotDemplotPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 1fr) 120px auto', gap: '0.75rem', alignItems: 'center' }}>
                     <div>
                       <SearchableSelect
-                        options={availableProducts.map(p => ({ value: p.id, label: p.name }))}
+                        options={availableProducts.map(p => ({ value: p.id, label: productLabel(p) }))}
                         value={usage.productId}
                         onChange={val => { const nl = [...usageList]; nl[idx].productId = val; setUsageList(nl) }}
                         placeholder="-- Cari Produk --"
