@@ -1,6 +1,7 @@
 import { runAccurateSync } from './accurate-sync'
 import { runSimotandiSync } from './simotandi-sync'
 import { runFullSalesSync } from './sales-dashboard'
+import prisma from './prisma'
 
 type JobExecutionState = {
   lastRunDate: string | null
@@ -9,13 +10,17 @@ type JobExecutionState = {
   lastRunDurationMs: number | null
 }
 
-const state: {
+type SchedulerState = {
   isInitialized: boolean
   timerId: NodeJS.Timeout | null
   salesDashboardJob: JobExecutionState
   accurateJob: JobExecutionState
   simotandiJob: JobExecutionState
-} = {
+}
+
+// Disimpan di globalThis agar instance dari instrumentation dan route API (bundle berbeda) berbagi status yang sama.
+const g = globalThis as typeof globalThis & { __agroScheduler?: SchedulerState }
+const state: SchedulerState = (g.__agroScheduler ??= {
   isInitialized: false,
   timerId: null,
   salesDashboardJob: {
@@ -36,6 +41,20 @@ const state: {
     lastError: null,
     lastRunDurationMs: null,
   },
+})
+
+// Pemilik cron diatur ERPGama (Manajemen Cron) lewat SystemConfig "cron_owner": 'erp' | 'standalone'.
+// Gagal baca → pakai nilai terakhir yang diketahui (awal: standalone).
+let lastCronOwner = 'standalone'
+async function cronOwnedByErp(jobName: string): Promise<boolean> {
+  try {
+    const row = await prisma.systemConfig.findUnique({ where: { key: 'cron_owner' } })
+    lastCronOwner = row?.value?.trim().toLowerCase() === 'erp' ? 'erp' : 'standalone'
+  } catch (err) {
+    console.error(`[Scheduler] Gagal membaca cron_owner, pakai nilai terakhir (${lastCronOwner}):`, err)
+  }
+  if (lastCronOwner === 'erp') console.log(`[Scheduler] ${jobName} dilewati: cron dijalankan ERPGama (cron_owner=erp).`)
+  return lastCronOwner === 'erp'
 }
 
 /**
@@ -46,16 +65,18 @@ async function executeSalesDashboardSyncJob(dateKey: string) {
     console.log('[Scheduler] Sales Dashboard Sync sedang berjalan, skip trigger baru.')
     return
   }
+  if (await cronOwnedByErp('Sales Dashboard Sync')) return
 
   state.salesDashboardJob.lastStatus = 'RUNNING'
   state.salesDashboardJob.lastError = null
+  // Tandai hari ini saat mulai (bukan saat sukses) agar job gagal tidak diulang tiap menit dalam jendela jadwal
+  state.salesDashboardJob.lastRunDate = dateKey
   const start = Date.now()
   console.log(`[Scheduler] [${new Date().toISOString()}] Memulai Sales Dashboard Sync Harian (05:00 WIB)...`)
 
   try {
     const result = await runFullSalesSync(undefined, undefined, 'OTOMATIS')
     state.salesDashboardJob.lastStatus = 'SUCCESS'
-    state.salesDashboardJob.lastRunDate = dateKey
     state.salesDashboardJob.lastRunDurationMs = Date.now() - start
     console.log(
       `[Scheduler] Sales Dashboard Sync Berhasil (${state.salesDashboardJob.lastRunDurationMs}ms): ` +
@@ -77,16 +98,18 @@ async function executeAccurateSyncJob(dateKey: string) {
     console.log('[Scheduler] Accurate Sync sedang berjalan, skip trigger baru.')
     return
   }
+  if (await cronOwnedByErp('Accurate Sync')) return
 
   state.accurateJob.lastStatus = 'RUNNING'
   state.accurateJob.lastError = null
+  // Tandai hari ini saat mulai (bukan saat sukses) agar job gagal tidak diulang tiap menit dalam jendela jadwal
+  state.accurateJob.lastRunDate = dateKey
   const start = Date.now()
   console.log(`[Scheduler] [${new Date().toISOString()}] Memulai Accurate Sync Harian (07:00 WIB)...`)
 
   try {
     const result = await runAccurateSync('OTOMATIS')
     state.accurateJob.lastStatus = 'SUCCESS'
-    state.accurateJob.lastRunDate = dateKey
     state.accurateJob.lastRunDurationMs = Date.now() - start
     console.log(
       `[Scheduler] Accurate Sync Berhasil (${state.accurateJob.lastRunDurationMs}ms): ` +
@@ -108,16 +131,18 @@ async function executeSimotandiSyncJob(dateKey: string) {
     console.log('[Scheduler] SIMOTANDI Sync sedang berjalan, skip trigger baru.')
     return
   }
+  if (await cronOwnedByErp('SIMOTANDI Sync')) return
 
   state.simotandiJob.lastStatus = 'RUNNING'
   state.simotandiJob.lastError = null
+  // Tandai hari ini saat mulai (bukan saat sukses) agar job gagal tidak diulang tiap menit dalam jendela jadwal
+  state.simotandiJob.lastRunDate = dateKey
   const start = Date.now()
   console.log(`[Scheduler] [${new Date().toISOString()}] Memulai SIMOTANDI Sync Harian...`)
 
   try {
     const result = await runSimotandiSync({ triggerType: 'OTOMATIS' })
     state.simotandiJob.lastStatus = 'SUCCESS'
-    state.simotandiJob.lastRunDate = dateKey
     state.simotandiJob.lastRunDurationMs = Date.now() - start
     console.log(
       `[Scheduler] SIMOTANDI Sync Berhasil (${state.simotandiJob.lastRunDurationMs}ms): ` +
