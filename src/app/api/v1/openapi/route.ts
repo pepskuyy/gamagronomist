@@ -198,6 +198,29 @@ const spec = {
         }
       }
     },
+    '/stores-without-demoplot': {
+      get: {
+        summary: 'Toko Pembeli Produk Tanpa Demplot di Sekitarnya',
+        description: 'Toko yang membeli suatu produk (produk apa pun, tidak harus produk fokus) dalam `days` hari terakhir dan tidak punya demplot maupun spot demplot dalam `radius_km` dari toko. ' +
+          'Wajib salah satu: `product_code` (kode barang Accurate, cocok persis; diutamakan bila keduanya diisi) atau `product` (nama, pencocokan longgar seperti Analitik Demplot — bisa ikut menangkap varian kemasan). ' +
+          'Toko tanpa koordinat GPS tidak bisa dihitung dan hanya dilaporkan jumlahnya di `meta.buying_stores_without_coordinates`. Diurutkan dari omset terbesar.',
+        parameters: [
+          { name: 'product_code', in: 'query', schema: { type: 'string' }, description: 'Kode barang Accurate (item_no), cocok persis' },
+          { name: 'product', in: 'query', schema: { type: 'string' }, description: 'Nama produk, pencocokan longgar' },
+          { name: 'days', in: 'query', schema: { type: 'integer', default: 90, maximum: 365 }, description: 'Jendela pembelian (hari ke belakang)' },
+          { name: 'radius_km', in: 'query', schema: { type: 'number' }, description: 'Radius dari toko (km). Default: pengaturan admin (2,5 km), rentang 0,5–20' },
+          { name: 'demoplot_days', in: 'query', schema: { type: 'integer', maximum: 3650 }, description: 'Hanya hitung demplot dalam N hari terakhir. Kosong = semua demplot yang pernah ada' },
+          { $ref: '#/components/parameters/limit' },
+          { $ref: '#/components/parameters/page' },
+        ],
+        responses: {
+          '200': { description: 'OK' },
+          '400': { description: 'product_code dan product kosong' },
+          '401': { description: 'Unauthorized' },
+          '429': { description: 'Too Many Requests' }
+        }
+      }
+    },
     '/demoplot-opportunities': {
       get: {
         summary: 'Rekomendasi Zona Demplot',

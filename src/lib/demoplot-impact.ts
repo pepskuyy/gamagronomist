@@ -244,7 +244,7 @@ function addDays(dateStr: string, days: number): string {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
 }
 
-interface StoreRef {
+export interface StoreRef {
   id: string
   accurateId: string | null
   customerNo: string | null
@@ -259,7 +259,7 @@ interface StoreRef {
 interface InvItem { name: string; qty: number; omset: number; unit: string; itemNo: string }
 interface ProcessedInv { id: string; date: string; omset: number; items: InvItem[] }
 
-async function loadStores(): Promise<StoreRef[]> {
+export async function loadStores(): Promise<StoreRef[]> {
   const rows = await prisma.dashboardCustomer.findMany({
     where: { latitude: { not: null }, longitude: { not: null } },
     select: {
@@ -274,7 +274,7 @@ async function loadStores(): Promise<StoreRef[]> {
  * Item invoice dari Sales Dashboard sudah diratakan ({ item_name, quantity, unit, total_price }),
  * jadi qty dipakai apa adanya. Retur dikali -1.
  */
-function processInvoice(inv: { id: string; tanggal: Date; status: string | null; omset: number; items: unknown }): ProcessedInv {
+export function processInvoice(inv: { id: string; tanggal: Date; status: string | null; omset: number; items: unknown }): ProcessedInv {
   const sign = (inv.status || '').toLowerCase().includes('retur') ? -1 : 1
   let raw: unknown = inv.items
   if (typeof raw === 'string') {

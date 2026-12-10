@@ -68,6 +68,12 @@ const ENDPOINTS = [
   },
   {
     method: 'GET',
+    path: '/api/v1/stores-without-demoplot',
+    desc: 'Toko yang membeli produk tertentu tetapi belum ada demplot di sekitarnya',
+    params: 'product_code / product, days, radius_km, demoplot_days, limit, page',
+  },
+  {
+    method: 'GET',
     path: '/api/v1/demoplot-opportunities',
     desc: 'Rekomendasi zona demplot baru untuk produk pengembangan',
     params: 'region, city, salesman, product, days',
