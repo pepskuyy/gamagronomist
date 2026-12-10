@@ -60,6 +60,18 @@ const ENDPOINTS = [
     desc: 'Aktivitas pembuatan konten video',
     params: 'from, to, sales, theme, limit, page',
   },
+  {
+    method: 'GET',
+    path: '/api/v1/demoplot-impact',
+    desc: 'Analitik dampak demplot: daftar + penetrasi toko, atau detail satu demplot (?id=)',
+    params: 'id, from, to, radius_km',
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/demoplot-opportunities',
+    desc: 'Rekomendasi zona demplot baru untuk produk pengembangan',
+    params: 'region, city, salesman, product, days',
+  },
 ]
 
 export default function OpenApiClient({ initialKeys }: Props) {

@@ -178,6 +178,43 @@ const spec = {
           '429': { description: 'Too Many Requests' }
         }
       }
+    },
+    '/demoplot-impact': {
+      get: {
+        summary: 'Analitik Dampak Demplot',
+        description: 'Angka sama dengan halaman Analitik Demplot. Tanpa `id`: daftar demplot + ringkasan dampak & penetrasi (toko terdampak ÷ toko dalam radius) dan `top_products`. ' +
+          'Dengan `id`: detail dampak satu demplot (toko dalam radius, penjualan sebelum/sesudah). Tidak berhalaman.',
+        parameters: [
+          { name: 'id', in: 'query', schema: { type: 'string' }, description: 'ID demplot untuk detail dampak satu demplot' },
+          { $ref: '#/components/parameters/from' },
+          { $ref: '#/components/parameters/to' },
+          { name: 'radius_km', in: 'query', schema: { type: 'number' }, description: 'Radius coverage toko (km). Default: pengaturan admin (2,5 km), rentang 0,5–20' },
+        ],
+        responses: {
+          '200': { description: 'OK' },
+          '401': { description: 'Unauthorized' },
+          '404': { description: 'Demplot tidak ditemukan atau tanpa koordinat GPS (mode id)' },
+          '429': { description: 'Too Many Requests' }
+        }
+      }
+    },
+    '/demoplot-opportunities': {
+      get: {
+        summary: 'Rekomendasi Zona Demplot',
+        description: 'Zona peluang demplot baru untuk produk pengembangan aktif, sama dengan tab Peluang di Analitik Demplot.',
+        parameters: [
+          { name: 'region', in: 'query', schema: { type: 'string' }, description: 'Filter region' },
+          { name: 'city', in: 'query', schema: { type: 'string' }, description: 'Filter kota/kabupaten' },
+          { name: 'salesman', in: 'query', schema: { type: 'string' }, description: 'Filter salesman' },
+          { name: 'product', in: 'query', schema: { type: 'string' }, description: 'Filter nama produk pengembangan' },
+          { name: 'days', in: 'query', schema: { type: 'integer', default: 90, maximum: 365 }, description: 'Jendela data penjualan (hari)' },
+        ],
+        responses: {
+          '200': { description: 'OK' },
+          '401': { description: 'Unauthorized' },
+          '429': { description: 'Too Many Requests' }
+        }
+      }
     }
   }
 }
